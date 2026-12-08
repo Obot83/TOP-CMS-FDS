@@ -1,0 +1,25 @@
+# Dependencies & build outputs
+**/node_modules/
+**/.next/
+**/.expo/
+**/dist/
+**/build/
+*.exe
+*.log
+backend/server-linux
+
+# Environment & secrets
+**/.env
+**/.env.local
+**/.env.*.local
+backend/.env.production
+
+# Large binaries (>100MB GitHub limit)
+*.apk
+*.ipa
+
+# OS & Office temp files
+.DS_Store
+Thumbs.db
+~$*
+*.tmp

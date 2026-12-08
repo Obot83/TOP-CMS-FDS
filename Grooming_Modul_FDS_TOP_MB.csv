@@ -1,0 +1,232 @@
+MODUL FDS (FRAUD DETECTION SYSTEM) TOP MOBILE BANKING — AGILE GROOMING & ALIGNMENT PACK,,,,,
+"PT Teknologi Operator Prima | Tech Stack: Backend Go (Gin Framework + sqlx) + Frontend Next.js 14 (App Router + Tailwind + React Query) + MySQL 8.0 (mobile_banking_danagung_int & backend_gateway_danagung_int) | Auth: JWT + bcrypt + RBAC | Tamper-Evident Audit Log (SHA-256 Hash Chain)",,,,,
+,,,,,
+TOTAL USER STORY,TOTAL STORY POINTS,TARGET SLA PROSES,DURASI SESI GROOMING,READY FOR SPRINT,OPEN QUESTION
+7,45,< 100 ms (Middleware CheckThreshold & DetectAnomaly) / < 2 Detik (Review Alert & Unblock),90 - 120 Menit,7 US,3 Topik (Open)
+,,,,,
+Dokumen,,,,,
+"PRD: PRD_CMS_FDS_Mobile_Banking_Danagung_v2.docx & PRD CMS-FDS Mobile Banking.docx",,,,,
+"Repo Existing: backend/ (Go + Gin) & cms/ (Next.js 14 Portal Backoffice)",,,,,
+"Referensi Aturan: Folder Parameter FDS/ (Aturan Keamanan Akun, Transaksi, Jaringan & Integritas)",,,,,
+,,,,,
+A. AGENDA & TIMEBOX SESI GROOMING (PO PLAYBOOK),,,,,
+No,Tahap Sesi,Durasi,PIC / Peserta Utama,Fokus Pembahasan,Output yang Diharapkan
+1,Business Context & Pain Point,15 Menit,"PO (Fasilitator), All Team","Kebutuhan pemantauan transaksi mencurigakan real-time pada TOP Mobile Banking, kepatuhan regulasi Anti-Fraud SEOJK MRTI, dan penanganan cepat rekening berisiko tinggi.",Tim memahami urgensi deteksi dini fraud dan dampak langsung ke keamanan dana nasabah.
+2,Walkthrough Arsitektur & Flow,20 Menit,"PO, Backend Go, Frontend Next.js, QA","Alur end-to-end: Mobile API Request -> Middleware CheckThreshold & DetectAnomaly -> RecordFDSAlert & Akumulasi Risk Score -> Auto-Block -> Investigasi Fraud Analyst -> Unblock & Hash-Chain Audit Log.","Kesepakatan alur data real-time, batas tanggung jawab middleware Go vs UI Next.js, serta isolasi role RBAC."
+3,"Bedah Epic, User Story & Edge Case",35 Menit,"All Team (PO, Dev, QA)","Kalkulasi skor risiko agregat (bobot LOW/MEDIUM/HIGH/CRITICAL, batas maksimal 200), ambang batas auto-block (FDS_ALERT_BLOCK_THRESHOLD), review alert (CONFIRMED_FRAUD / FALSE_POSITIVE / RESOLVED), dan verifikasi integritas audit log.",Acceptance Criteria (Gherkin) disepakati tanpa ambiguitas untuk 7 User Story / 5 Epic.
+4,Sinkronisasi Lintas Peran,25 Menit,"Backend, Frontend, QA, Security","Validasi kontrak API /api/v1/bo/fds/*, skema tabel MySQL (fds_alerts, customer_risk_scores, account_blocked, fds_parameter_configs, fds_parameters, audit_logs), dan skenario negatif QA (RBAC 403, auto-block, hash-chain tamper).",Daftar dependency, blocker, dan action item per tim.
+5,Estimasi & Definition of Ready (DoR),15 Menit,All Team,Sizing Story Point (Planning Poker berbasis Matriks Parameter) dan verifikasi Definition of Ready (DoR) sebelum tiket masuk Sprint.,Seluruh tiket berstatus Ready for Sprint.
+,,,,,
+B. KEPUTUSAN TEKNIS DITETAPKAN & OPEN QUESTION GROOMING,,,,,
+Kode,Kategori,Topik / Item,Status,Detail Keputusan / Pertanyaan untuk Dibahas,PIC
+DEC-01,Arsitektur,Tech Stack & Pemisahan Portal,Final (Repo Existing),"Backend Go (Gin + sqlx) melayani API Mobile (/api/v1/*) dan Backoffice FDS (/api/v1/bo/fds/*). Frontend Next.js 14 tergabung dalam 1 Portal Backoffice dengan isolasi rute /fds/* dan RBAC ketat per role (dapat dipecah menjadi portal terpisah bila diperlukan audit jaringan).",PO, Tech Lead
+DEC-02,Risk Scoring,Akumulasi Skor Risiko Agregat Nasabah,Final,"Setiap alert yang dicatat RecordFDSAlert() menambah skor risiko di customer_risk_scores sesuai severity: LOW (+5), MEDIUM (+15), HIGH (+30), CRITICAL (+50) dengan batas maksimum (cap) 200. Level otomatis dihitung: <30 LOW, >=30 MEDIUM, >=70 HIGH, >=150 CRITICAL.",Backend Go, Fraud Analyst
+DEC-03,Proteksi Real-Time,Middleware CheckThreshold & Auto-Block,Final,"Setiap request mobile yang terproteksi melewati middleware CheckThreshold() & DetectAnomaly(). Jika akun ada di account_blocked (unblocked_at IS NULL), request ditolak 403. Jika alert OPEN dalam 1 jam >= FDS_ALERT_BLOCK_THRESHOLD (default 5), akun otomatis diblokir.",Backend Go, Security
+DEC-04,Keamanan Perangkat,Deteksi Perangkat Tidak Terdaftar (Unknown Device),Final,"Middleware DetectAnomaly() memeriksa header X-Device-Id terhadap tabel account_devices (is_active=1). Jika tidak cocok/tidak aktif, sistem mencatat alert UNKNOWN_DEVICE dengan severity HIGH.",Backend Go, QA
+DEC-05,RBAC & Akses,Matrix Hak Akses Modul FDS,Final,"SUPER_ADMIN & FRAUD_ANALYST memiliki akses penuh (lihat & mutasi: review alert, CRUD parameter/aturan, unblock akun). AUDITOR memiliki akses baca seluruh modul FDS & verifikasi hash-chain audit log. CS_OFFICER hanya dapat melihat dashboard, alert, dan daftar akun terblokir (read-only). Role CMS (MARKETING_ADMIN, LEGAL_COMPLIANCE) ditolak 403.",Backend Go, Frontend, Security
+DEC-06,Audit & Kepatuhan,Tamper-Evident Hash-Chain Audit Log,Final,"Setiap aksi mutasi Backoffice FDS dicatat oleh AuditBOMiddleware ke tabel audit_logs dengan SHA-256 hash-chain (prev_hash + payload -> record_hash) untuk memenuhi standar retensi & integritas SEOJK MRTI / ISO 27001 A.12.4.",Backend Go, Security, Auditor
+OQ-01,Keamanan & Kepatuhan,Maker-Checker (Dual Control) pada Unblock Akun Terblokir,Open,"Saat ini DELETE /api/v1/bo/fds/blocked-accounts/:customer_id langsung membuka blokir akun oleh 1 FRAUD_ANALYST/SUPER_ADMIN. Perlu disepakati apakah pembukaan blokir akun berisiko CRITICAL memerlukan alur persetujuan 2 lapis (Maker: CS/Analyst, Checker: Supervisor Risk).",PO, Fraud Analyst, Compliance
+OQ-02,Rule Engine,Sinkronisasi Dinamis Aturan Deteksi di Middleware,Open,"Tabel fds_parameters menyimpan katalog aturan keamanan transaksi (CRUD via UI Aturan Keamanan Transaksi), namun saat ini DetectAnomaly() baru mengecek perangkat & threshold alert 1 jam. Perlu prioritas sprint untuk mengeksekusi aturan nominal/frekuensi/jam rawan secara dinamis dari fds_parameters.",Backend Go, Tech Lead
+OQ-03,Infrastruktur,Strategi Archiving Audit Log Retensi 5 Tahun,Open,"Sesuai SEOJK MRTI, audit_logs wajib disimpan minimal 5 tahun dengan integritas hash-chain. Perlu diputuskan mekanisme partisi tabel / cold-storage archiving agar query /fds/audit-logs dan /verify tetap cepat saat data jutaan baris.",DevOps, DBA, Auditor
+MATRIKS PENILAIAN PARAMETER & KALKULATOR REKOMENDASI STORY POINT (SP),,,,,,,
+"Skoring objektif berbasis 4 parameter (Scope, Kompleksitas, Risiko, Ketergantungan) — Terhubung ke Backlog & Gherkin",,,,,,,
+,,,,,,,
+A. RUBRIK PENILAIAN PARAMETER (SKALA 1 – 4),,,,,,,
+Parameter,Bobot (%),Skor 1 (Rendah),Skor 2 (Sedang),Skor 3 (Tinggi),Skor 4 (Sangat Tinggi / Kritikal),,
+1. Scope (Cakupan),0.3,1-2 endpoint sederhana / perubahan UI minor,3-4 endpoint / CRUD standar 1 fitur,5-6 endpoint / multi-filter & variasi status,>= 7 endpoint atau modul end-to-end lintas layar,,
+2. Kompleksitas Teknis,0.3,Logika lurus tanpa algoritma/state khusus,"Validasi bisnis standar, paginasi, atau agregasi query",State machine bertingkat (OPEN/REVIEWED/RESOLVED) atau filter dinamis,"Middleware real-time, risk scoring agregat, auto-block, kriptografi SHA-256 hash-chain",,
+3. Risiko & Dampak,0.25,"Dampak lokal / UI kosmetik, mudah di-rollback",Memengaruhi tampilan ringkasan / monitoring pasif,Memengaruhi konfigurasi aturan & efektivitas deteksi fraud,Langsung memengaruhi pemblokiran/pembukaan rekening nasabah atau integritas audit,,
+4. Ketergantungan,0.15,Mandiri di 1 layer (hanya FE atau hanya BE),Sinkronisasi standar BE Go <-> FE Next.js,Koordinasi BE + FE + Konfigurasi Parameter Global,Integrasi lintas modul (Mobile Middleware + Risk Score + Auto-Block + Audit Log),,
+TOTAL BOBOT PARAMETER,1.0,,,,,,
+,,,,,,,
+B. KONVERSI SKOR TERTIMBANG -> STORY POINT (FIBONACCI),,,,,,,
+Batas Bawah Skor Tertimbang,Story Point,,,,,,
+1,1,,,,,,
+1.5,2,,,,,,
+2,3,,,,,,
+2.5,5,,,,,,
+3,8,,,,,,
+3.5,13,,,,,,
+,,,,,,,
+C. KALKULATOR REKOMENDASI SP PER USER STORY (Input Skor 1-4 tiap Parameter),,,,,,,
+Kode US,Skor Scope,Skor Kompleksitas,Skor Risiko,Skor Ketergantungan,,Skor Tertimbang,SP Rekomendasi
+US-01,2,2,2,2,,2.00,3
+US-02,3,3,4,3,,3.25,8
+US-03,2,4,4,2,,3.10,8
+US-04,2,2,3,2,,2.25,3
+US-05,3,3,3,2,,2.85,5
+US-06,3,4,4,4,,3.70,13
+US-07,2,4,3,2,,2.85,5
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+Kode US,Epic,Judul / Deskripsi Singkat,Endpoint Terkait,Acceptance Criteria (Gherkin),"SP
+Rekomendasi","SP
+Final",Prioritas,PIC,Status
+US-01,Epic 1: Monitoring & Dashboard FDS,Dashboard Ringkasan Fraud & Metrik Real-Time,"GET /api/v1/bo/fds/alerts?status=OPEN&limit=1, GET /api/v1/bo/fds/blocked-accounts, GET /api/v1/bo/fds/parameter-configs, GET /api/v1/bo/fds/rules","• Given user dengan role SUPER_ADMIN/FRAUD_ANALYST/CS_OFFICER/AUDITOR membuka /fds/dashboard, Then sistem menampilkan 4 KPI utama: Alert Terbuka, Akun Terblokir, Parameter Global Aktif, dan Total Aturan Keamanan Transaksi.
+• Given role MARKETING_ADMIN atau LEGAL_COMPLIANCE mencoba mengakses endpoint FDS, Then backend menolak dengan HTTP 403 Forbidden.",3,3,P2 - High,"Backend Go, Frontend Next.js",Ready for Sprint
+US-02,Epic 2: Alert & Investigasi Fraud,Daftar Alert FDS & Alur Investigasi (Review Alert),"GET /api/v1/bo/fds/alerts, PUT /api/v1/bo/fds/alerts/:id/review","• Given Fraud Analyst membuka halaman /fds/alerts, When memilih filter status (OPEN/REVIEWED/CONFIRMED_FRAUD/FALSE_POSITIVE/RESOLVED), Then tabel menampilkan alert sesuai status beserta customer_id, severity, alert_type, IP, device_id, dan waktu.
+• Given SUPER_ADMIN atau FRAUD_ANALYST melakukan review alert dengan status baru dan catatan investigasi (note), When submit PUT .../review, Then status alert diperbarui dan tercatat di audit_logs.
+• Given role CS_OFFICER atau AUDITOR mencoba memanggil PUT .../review, Then ditolak HTTP 403 Forbidden (read-only).",8,8,P1 - Critical,"Backend Go, Fraud Analyst",Ready for Sprint
+US-03,Epic 2: Alert & Investigasi Fraud,Skor Risiko Agregat Nasabah (Risk Scoring),"GET /api/v1/bo/fds/risk-scores, RecordFDSAlert()","• Given sistem mencatat alert baru melalui RecordFDSAlert(), Then skor risiko nasabah pada customer_risk_scores bertambah sesuai bobot severity (LOW +5, MEDIUM +15, HIGH +30, CRITICAL +50) dengan batas maksimum 200.
+• Given skor risiko mencapai >=30 (MEDIUM), >=70 (HIGH), atau >=150 (CRITICAL), Then kolom risk_level otomatis diperbarui sesuai ambang batas.
+• Given Fraud Analyst atau Auditor membuka /fds/risk-scores, Then daftar nasabah diurutkan dari skor tertinggi dengan badge level risiko.",8,8,P1 - Critical,"Backend Go, Frontend Next.js",Ready for Sprint
+US-04,Epic 3: Konfigurasi Parameter & Aturan,Manajemen Parameter Global FDS (Threshold & Limit),"GET/POST/PUT/DELETE /api/v1/bo/fds/parameter-configs","• Given SUPER_ADMIN atau FRAUD_ANALYST membuka /fds/parameters, Then daftar parameter global (termasuk FDS_ALERT_BLOCK_THRESHOLD) tampil beserta nilai default, tipe, tindakan, dan toggle aktif/nonaktif.
+• Given SUPER_ADMIN/FRAUD_ANALYST menambah atau mengubah nilai parameter global, Then nilai terbaru langsung dipakai oleh middleware CheckThreshold() tanpa restart server.
+• Given kode_parameter duplikat dikirim saat POST, Then backend mengembalikan HTTP 409 Conflict dengan pesan error yang jelas.",3,3,P2 - High,"Backend Go, Frontend Next.js",Ready for Sprint
+US-05,Epic 3: Konfigurasi Parameter & Aturan,Aturan Keamanan Transaksi (Katalog Aturan Deteksi),"GET/POST/PUT/DELETE /api/v1/bo/fds/parameters, /api/v1/bo/fds/rules","• Given user berhak akses membuka /fds/rules (Aturan Keamanan Transaksi), Then sistem menampilkan daftar aturan berdasarkan kategori (Akun, Transaksi, Jaringan, Integritas) beserta field dipantau, logika deteksi, dan tindakan.
+• Given SUPER_ADMIN atau FRAUD_ANALYST membuat/mengubah/menghapus aturan atau mengubah toggle is_active, Then perubahan tersimpan di fds_parameters dan tercatat di audit_logs.
+• Given AUDITOR atau CS_OFFICER mencoba memanggil POST/PUT/DELETE aturan, Then ditolak HTTP 403 Forbidden.",5,5,P2 - High,"Backend Go, Frontend Next.js",Ready for Sprint
+US-06,Epic 4: Proteksi Akun & Auto-Block,Middleware Deteksi Real-Time & Manajemen Akun Terblokir (Auto-Block / Unblock),"CheckThreshold(), DetectAnomaly(), GET /api/v1/bo/fds/blocked-accounts, DELETE /api/v1/bo/fds/blocked-accounts/:customer_id","• Given nasabah mengakses API mobile menggunakan device_id yang tidak terdaftar/nonaktif di account_devices, When melewati DetectAnomaly(), Then sistem mencatat alert UNKNOWN_DEVICE (HIGH) dan menaikkan skor risiko.
+• Given jumlah alert OPEN nasabah dalam 1 jam >= FDS_ALERT_BLOCK_THRESHOLD (default 5), When melewati CheckThreshold(), Then sistem otomatis memasukkan nasabah ke account_blocked dan menolak request dengan HTTP 403.
+• Given SUPER_ADMIN atau FRAUD_ANALYST membuka blokir (DELETE .../blocked-accounts/:customer_id) dengan alasan wajib, Then unblocked_at terisi dan nasabah dapat bertransaksi kembali.",13,13,P1 - Critical,"Backend Go, Fraud Analyst, QA",Ready for Sprint
+US-07,Epic 5: Audit & Kepatuhan SEOJK,Audit Trail FDS & Verifikasi Integritas Hash-Chain,"GET /api/v1/bo/fds/audit-logs, GET /api/v1/bo/fds/audit-logs/verify","• Given mutasi dilakukan pada endpoint /api/v1/bo/fds/*, Then AuditBOMiddleware mencatat user_id, method, url, status_code, ip_address, prev_hash, dan record_hash (SHA-256) ke audit_logs.
+• Given SUPER_ADMIN atau AUDITOR menekan tombol Verifikasi Integritas Rantai Hash (GET .../verify), Then sistem memvalidasi konsistensi prev_hash dan record_hash seluruh baris audit dan menampilkan status VALID atau titik kerusakan rantai jika ada manipulasi.",5,5,P1 - Critical,"Backend Go, Security, Auditor",Ready for Sprint
+TOTAL ESTIMASI BACKLOG (7 USER STORIES / 5 EPICS),,,,,,,,,
+"CHECKLIST DEFINITION OF READY (DoR), DEFINITION OF DONE (DoD) & TIM",,,,,
+Disepakati bersama seluruh peserta grooming sebelum backlog masuk Sprint,,,,,
+,,,,,
+A. DEFINITION OF READY (DoR) — Syarat Tiket Boleh Masuk Sprint,,,,,
+No,Kriteria,Terpenuhi?,Catatan,,
+1,"User Story memiliki Acceptance Criteria (Gherkin) yang disepakati, tanpa ambiguitas",Ya,,,
+2,Endpoint API terkait sudah terdaftar di router Go (cmd/api/main.go) & role RBAC jelas,Ya,,,
+3,"Story Point sudah disepakati memakai Matriks Penilaian Parameter, bukan tebakan",Ya,,,
+4,"Dependency antar komponen (Middleware Mobile <-> Risk Score <-> Account Blocked <-> Audit Log) teridentifikasi",Ya,,,
+5,Skema tabel MySQL (fds_alerts, customer_risk_scores, account_blocked, fds_parameter_configs, fds_parameters, audit_logs) sudah disepakati,Ya,,,
+6,Skenario negatif / edge case minimal 1 sudah dibahas untuk setiap US,Ya,,,
+7,Open Question kritikal (OQ-01 s.d. OQ-03) memiliki PIC tindak lanjut sebelum rilis produksi,Ya,OQ-01 terkait dual-control unblock perlu diputuskan sebelum UAT,,
+,,,,,
+B. DEFINITION OF DONE (DoD) — Syarat Tiket Boleh Ditutup,,,,,
+No,Kriteria,Terpenuhi?,Catatan,,
+1,Kode Go & Next.js lolos review minimal 1 reviewer lain & bebas error TypeScript/Go build,,,,
+2,Unit test & skenario QA positif/negatif untuk tiket terkait sudah PASS,,,,
+3,Audit log hash-chain tercatat untuk setiap aksi mutasi FDS (review alert, CRUD parameter/aturan, unblock),,,,
+4,Validasi RBAC (SUPER_ADMIN, FRAUD_ANALYST, CS_OFFICER, AUDITOR, MARKETING_ADMIN) sudah diuji termasuk kasus 403,,,,
+5,Target SLA middleware (< 100 ms) dan API backoffice (< 2 detik) tervalidasi,,,,
+6,Dokumentasi endpoint & perubahan parameter diperbarui,,,,
+7,Demo ke PO & Fraud Analyst berhasil dan status tiket diubah menjadi Done di board,,,,
+,,,,,
+C. TIM & PERAN (RACI RINGKAS),,,,,
+Peran,Nama / PIC,Tanggung Jawab Utama,Terlibat di Epic,Kontak,Catatan
+Product Owner (PO),TBD,"Fasilitator grooming, prioritas backlog, keputusan bisnis & SLA anti-fraud",Semua Epic,TBD,
+Backend Developer (Go),TBD,"Implementasi middleware FDS, risk scoring, CRUD parameter/aturan, hash-chain audit",Semua Epic,TBD,
+Frontend Developer (Next.js),TBD,"Halaman Dashboard FDS, Alerts, Risk Scores, Parameters, Rules, Blocked Accounts, Audit Logs",Semua Epic,TBD,
+QA Engineer,TBD,"Skenario testing positif/negatif, uji auto-block, RBAC 403, dan tamper-test hash-chain",Semua Epic,TBD,
+Security / Compliance,TBD,"Review kepatuhan SEOJK MRTI, validasi dual-control (OQ-01), dan integritas audit",Epic 4 & 5,TBD,
+Fraud Analyst (Bisnis),TBD,"Review alert transaksi, penentuan threshold parameter, proses unblock rekening",Epic 1, 2, 3, 4,TBD,
+DevOps / DBA,TBD,"Optimasi indeks MySQL, strategi archiving audit_logs 5 tahun (OQ-03)",Epic 5,TBD,
+DASHBOARD ESTIMASI BACKLOG,,,
+Ringkasan Estimasi Story Point Modul FDS,,,
+,,,
+A. DISTRIBUSI STORY POINT PER EPIC,,,
+Epic,Jumlah US,Total SP Final,% dari Total SP
+Epic 1: Monitoring & Dashboard FDS,1,3,6.7%
+Epic 2: Alert & Investigasi Fraud,2,16,35.6%
+Epic 3: Konfigurasi Parameter & Aturan,2,8,17.8%
+Epic 4: Proteksi Akun & Auto-Block,1,13,28.9%
+Epic 5: Audit & Kepatuhan SEOJK,1,5,11.1%
+TOTAL,7,45,100.0%
+,,,
+B. DISTRIBUSI PRIORITAS,,,
+Prioritas,Jumlah US,Total SP Final,
+P1 - Critical,4,34,
+P2 - High,3,11,
+P3 - Medium,0,0,
+,,,
+C. VELOCITY & SPRINT PLANNING (ASUMSI),,,
+Parameter,Nilai,,
+Total Story Point Backlog,45,,
+Asumsi Velocity Tim / Sprint (2 Minggu),18,,
+Estimasi Jumlah Sprint Dibutuhkan,2.5 Sprint (~3 Sprint),,
+TASK BREAKDOWN BACKEND & FRONTEND PER USER STORY,,,,,,,,
+Estimasi jam kerja indikatif per task,,,,,,,,
+,,,,,,,,
+Kode US,Judul US,Task Backend (Go + Gin),Task Frontend (Next.js 14),Estimasi BE (Jam),Estimasi FE (Jam),Total Jam,Dependency,PIC
+US-01,Dashboard FDS,"Endpoint agregasi count alerts OPEN, blocked accounts, parameter configs, dan rules",Halaman /fds/dashboard dengan 4 kartu KPI & tautan cepat investigasi,6,8,14,-,"Backend Go, FE"
+US-02,Alert & Investigasi Fraud,"Endpoint GET /fds/alerts (filter status & pagination) + PUT /fds/alerts/:id/review + RBAC guard",Halaman /fds/alerts dengan filter status, badge severity, dan modal review/catatan investigasi,12,14,26,US-03,"Backend Go, FE"
+US-03,Skor Risiko Nasabah,"Implementasi RecordFDSAlert() (bobot severity, cap 200, auto risk_level) + GET /fds/risk-scores",Halaman /fds/risk-scores menampilkan daftar skor risiko nasabah dengan indikator level,14,10,24,-,"Backend Go, FE"
+US-04,Parameter Global FDS,"Endpoint CRUD /fds/parameter-configs + handling duplicate key 409 + lookup getThreshold()",Halaman /fds/parameters (ParamConfigTab) untuk tambah/edit/toggle/hapus parameter global,10,12,22,-,"Backend Go, FE"
+US-05,Aturan Keamanan Transaksi,"Endpoint CRUD /fds/parameters & /fds/rules + filter kategori & pencarian",Halaman /fds/rules (ParamListTab) untuk kelola katalog aturan keamanan transaksi,12,14,26,US-04,"Backend Go, FE"
+US-06,Middleware & Akun Terblokir,"Middleware CheckThreshold() & DetectAnomaly(), auto-block ke account_blocked, GET/DELETE /fds/blocked-accounts",Halaman /fds/blocked-accounts dengan daftar rekening terblokir dan modal konfirmasi Unblock,20,12,32,"US-03, US-04","Backend Go, QA"
+US-07,Audit Trail & Hash-Chain,"AuditBOMiddleware + WriteAuditLog() SHA-256 hash-chain + endpoint /fds/audit-logs & /verify",Halaman /fds/audit-logs dengan tabel log, filter prefix, dan tombol Verifikasi Hash-Chain,14,10,24,-,"Backend Go, Security"
+TOTAL,,,,88,80,168,,
+SKENARIO TESTING QA (POSITIF & NEGATIF),,,,,,,
+"Disusun per User Story, mengacu pada Backlog & Gherkin FDS",,,,,,,
+,,,,,,,
+Kode US,Tipe,Skenario,Langkah / Kondisi,Hasil yang Diharapkan,Endpoint,Status,PIC QA
+US-01,Negatif,Role CMS mencoba akses Dashboard FDS,"Login sebagai MARKETING_ADMIN, panggil GET /api/v1/bo/fds/alerts",Response 403 Forbidden (akses ditolak middleware RoleCheck),GET /api/v1/bo/fds/alerts,Belum Diuji,TBD
+US-02,Positif,Fraud Analyst mereview alert OPEN,"Login sebagai FRAUD_ANALYST, panggil PUT /api/v1/bo/fds/alerts/:id/review dengan status CONFIRMED_FRAUD dan catatan",Status alert berubah menjadi CONFIRMED_FRAUD dan tercatat di audit_logs,PUT /api/v1/bo/fds/alerts/:id/review,Belum Diuji,TBD
+US-02,Negatif,Role read-only mencoba review alert,"Login sebagai CS_OFFICER atau AUDITOR, panggil PUT /api/v1/bo/fds/alerts/:id/review",Response 403 Forbidden,PUT /api/v1/bo/fds/alerts/:id/review,Belum Diuji,TBD
+US-03,Positif,Akumulasi skor risiko & batas cap 200,"Picu alert CRITICAL (+50) sebanyak 5 kali untuk customer_id yang sama",Skor berhenti di 200 (tidak melebihi cap) dan risk_level menjadi CRITICAL,RecordFDSAlert(),Belum Diuji,TBD
+US-04,Negatif,Duplikasi kode parameter global,"Tambah parameter baru dengan kode_parameter yang sudah ada (mis. FDS_ALERT_BLOCK_THRESHOLD)",Response 409 Conflict dengan pesan error duplikasi,POST /api/v1/bo/fds/parameter-configs,Belum Diuji,TBD
+US-05,Positif,Nonaktifkan aturan keamanan transaksi,"Toggle is_active menjadi false pada salah satu aturan di /fds/rules",Status aturan tersimpan nonaktif di database fds_parameters,PUT /api/v1/bo/fds/rules/:id,Belum Diuji,TBD
+US-06,Positif,Deteksi perangkat tidak dikenal (Unknown Device),"Kirim request API mobile dengan header X-Device-Id yang tidak terdaftar di account_devices",Middleware DetectAnomaly() mencatat alert UNKNOWN_DEVICE (HIGH) di fds_alerts,Middleware DetectAnomaly(),Belum Diuji,TBD
+US-06,Positif,Auto-block setelah melewati threshold 1 jam,"Buat alert OPEN >= FDS_ALERT_BLOCK_THRESHOLD (5) dalam 1 jam untuk 1 nasabah, lalu kirim request mobile",Nasabah otomatis masuk account_blocked dan request ditolak 403,Middleware CheckThreshold(),Belum Diuji,TBD
+US-06,Positif,Unblock akun oleh Fraud Analyst,"Login sebagai FRAUD_ANALYST, panggil DELETE /api/v1/bo/fds/blocked-accounts/:customer_id dengan alasan",Kolom unblocked_at terisi dan nasabah dapat mengakses API mobile kembali,DELETE /api/v1/bo/fds/blocked-accounts/:customer_id,Belum Diuji,TBD
+US-06,Negatif,CS_OFFICER mencoba unblock akun,"Login sebagai CS_OFFICER, panggil DELETE /api/v1/bo/fds/blocked-accounts/:customer_id",Response 403 Forbidden,DELETE /api/v1/bo/fds/blocked-accounts/:customer_id,Belum Diuji,TBD
+US-07,Positif,Verifikasi integritas hash-chain audit log,"Lakukan beberapa aksi FDS lalu panggil GET /api/v1/bo/fds/audit-logs/verify",Response 200 OK dengan status rantai hash valid,GET /api/v1/bo/fds/audit-logs/verify,Belum Diuji,TBD
+US-07,Negatif,Deteksi manipulasi data audit log (tamper test),"Ubah 1 kolom pada baris lama tabel audit_logs langsung di DB, lalu panggil /verify",Endpoint /verify mendeteksi ketidakcocokan record_hash dan melaporkan baris yang rusak,GET /api/v1/bo/fds/audit-logs/verify,Belum Diuji,TBD
+DAFTAR API MODUL FDS (BACKEND GO — PREFIX /api/v1/bo/fds),,,,,,
+Sumber: backend/cmd/api/main.go & backend/internal/handlers/fds*.go,,,,,,
+,,,,,,
+No,Method,Endpoint,Deskripsi,Role Diizinkan,Handler,User Story
+1,MIDDLEWARE,CheckThreshold(),"Cek akun terblokir & auto-block bila alert OPEN 1 jam >= threshold",Mobile API Protected,FDSHandler.CheckThreshold,US-06
+2,MIDDLEWARE,DetectAnomaly(),"Deteksi request dari device_id tidak terdaftar (UNKNOWN_DEVICE)",Mobile API Protected,FDSHandler.DetectAnomaly,US-06
+3,GET,/api/v1/bo/fds/alerts,Daftar alert FDS (filter status & limit),"SUPER_ADMIN, FRAUD_ANALYST, CS_OFFICER, AUDITOR",CMSHandler.ListFDSAlerts,US-02
+4,PUT,/api/v1/bo/fds/alerts/:id/review,Update status & catatan hasil investigasi alert,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.ReviewFDSAlert,US-02
+5,GET,/api/v1/bo/fds/risk-scores,Daftar skor risiko agregat nasabah,"SUPER_ADMIN, FRAUD_ANALYST, AUDITOR",CMSHandler.ListRiskScores,US-03
+6,GET,/api/v1/bo/fds/parameter-configs,Daftar parameter global FDS,"SUPER_ADMIN, FRAUD_ANALYST, AUDITOR",CMSHandler.ListFDSParamConfigs,US-04
+7,POST,/api/v1/bo/fds/parameter-configs,Tambah parameter global FDS baru,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.CreateFDSParamConfig,US-04
+8,PUT,/api/v1/bo/fds/parameter-configs/:id,Update parameter global FDS,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.UpdateFDSParamConfig,US-04
+9,DELETE,/api/v1/bo/fds/parameter-configs/:id,Hapus parameter global FDS,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.DeleteFDSParamConfig,US-04
+10,GET,/api/v1/bo/fds/parameters,Daftar aturan deteksi (alias rules),"SUPER_ADMIN, FRAUD_ANALYST, AUDITOR",CMSHandler.ListFDSParameters,US-05
+11,POST,/api/v1/bo/fds/parameters,Tambah aturan deteksi baru,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.CreateFDSParameter,US-05
+12,PUT,/api/v1/bo/fds/parameters/:id,Update aturan deteksi,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.UpdateFDSParameter,US-05
+13,DELETE,/api/v1/bo/fds/parameters/:id,Hapus aturan deteksi,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.DeleteFDSParameter,US-05
+14,GET,/api/v1/bo/fds/rules,Daftar aturan keamanan transaksi,"SUPER_ADMIN, FRAUD_ANALYST, AUDITOR",CMSHandler.ListFDSParameters,US-05
+15,POST,/api/v1/bo/fds/rules,Tambah aturan keamanan transaksi,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.CreateFDSParameter,US-05
+16,PUT,/api/v1/bo/fds/rules/:id,Update aturan keamanan transaksi,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.UpdateFDSParameter,US-05
+17,DELETE,/api/v1/bo/fds/rules/:id,Hapus aturan keamanan transaksi,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.DeleteFDSParameter,US-05
+18,GET,/api/v1/bo/fds/blocked-accounts,Daftar akun nasabah yang sedang terblokir,"SUPER_ADMIN, FRAUD_ANALYST, CS_OFFICER, AUDITOR",CMSHandler.ListBlockedAccounts,US-06
+19,DELETE,/api/v1/bo/fds/blocked-accounts/:customer_id,Unblock akun nasabah yang terblokir,"SUPER_ADMIN, FRAUD_ANALYST",CMSHandler.UnblockAccount,US-06
+20,GET,/api/v1/bo/fds/audit-logs,Daftar log audit khusus modul FDS,"SUPER_ADMIN, FRAUD_ANALYST, AUDITOR",AdminHandler.ListAuditLogs,US-07
+21,GET,/api/v1/bo/fds/audit-logs/verify,Verifikasi integritas rantai hash SHA-256 audit_logs,"SUPER_ADMIN, AUDITOR",AdminHandler.VerifyAuditLogChain,US-07
+DAFTAR TABEL DATABASE MODUL FDS (MySQL 8.0 — mobile_banking_danagung_int),,,,,
+,,,,,
+No,Nama Tabel,Deskripsi,Field Kunci,Status Lifecycle / Enum,Catatan
+1,fds_alerts,Menyimpan setiap kejadian/alert aktivitas mencurigakan,"id, customer_id, alert_type, severity, description, ip_address, device_id, status, created_at",status: OPEN / REVIEWED / CONFIRMED_FRAUD / FALSE_POSITIVE / RESOLVED; severity: LOW / MEDIUM / HIGH / CRITICAL,Dipakai CheckThreshold untuk hitung alert 1 jam terakhir
+2,customer_risk_scores,Skor risiko agregat per nasabah,"customer_id, risk_score, risk_level, last_alert_at",risk_level: LOW / MEDIUM / HIGH / CRITICAL,Skor diakumulasi hingga cap maksimal 200
+3,account_blocked,Daftar nasabah yang diblokir oleh FDS,"id, customer_id, blocked_at, reason_blocked, unblocked_at, unblocked_by",Aktif terblokir jika unblocked_at IS NULL,Diisi otomatis oleh CheckThreshold atau manual
+4,fds_parameter_configs,Konfigurasi parameter global / ambang batas FDS,"id, kode_parameter, nama_parameter, nilai_default, tipe, tindakan, is_active",is_active: 1 / 0,Contoh: FDS_ALERT_BLOCK_THRESHOLD = 5
+5,fds_parameters,Katalog aturan keamanan transaksi (deteksi fraud),"id, kode, kategori, parameter, keterangan, aksi, penerapan, field_dipantau, logika_deteksi, tindakan_logika, is_active",is_active: 1 / 0,Mendukung filter kategori & CRUD aturan
+6,account_devices,Perangkat terdaftar milik nasabah,"id, customer_id, device_id, is_active",is_active: 1 / 0,Dicek oleh DetectAnomaly() untuk deteksi UNKNOWN_DEVICE
+7,audit_logs,Log aktivitas Backoffice & FDS tamper-evident,"id, user_id, method, headers, url, status_code, ip_address, user_agent, prev_hash, record_hash, created_at",-,Hash-chain SHA-256 (SEOJK MRTI / ISO 27001)
+TASK BREAKDOWN BACKEND (GO + GIN) PER EPIC,,,,,
+Granularitas task siap masuk Sprint Backlog,,,,,
+,,,,,
+Epic,No,Task Backend,Estimasi (Jam),Status,PIC
+Epic 1: Monitoring & Dashboard FDS,1,Optimasi query ringkasan KPI dashboard FDS (count alerts OPEN & blocked accounts),6,To Do,Backend Go
+Epic 2: Alert & Investigasi Fraud,2,Implementasi & pengujian ListFDSAlerts dengan filter status & pagination,6,To Do,Backend Go
+Epic 2: Alert & Investigasi Fraud,3,Implementasi ReviewFDSAlert + pencatatan reviewer & audit log,6,To Do,Backend Go
+Epic 2: Alert & Investigasi Fraud,4,Implementasi RecordFDSAlert() dengan bobot severity & akumulasi skor cap 200 di customer_risk_scores,8,To Do,Backend Go
+Epic 2: Alert & Investigasi Fraud,5,Implementasi ListRiskScores dengan pengurutan skor tertinggi,6,To Do,Backend Go
+Epic 3: Konfigurasi Parameter & Aturan,6,Implementasi CRUD fds_parameter_configs + validasi kode unik (409 Conflict),10,To Do,Backend Go
+Epic 3: Konfigurasi Parameter & Aturan,7,Implementasi CRUD fds_parameters / rules + filter kategori & status aktif,12,To Do,Backend Go
+Epic 4: Proteksi Akun & Auto-Block,8,Implementasi middleware CheckThreshold() & getThreshold() untuk auto-block 1 jam,10,To Do,Backend Go
+Epic 4: Proteksi Akun & Auto-Block,9,Implementasi middleware DetectAnomaly() untuk pengecekan device_id di account_devices,6,To Do,Backend Go
+Epic 4: Proteksi Akun & Auto-Block,10,Implementasi ListBlockedAccounts & UnblockAccount (set unblocked_at & alasan),4,To Do,Backend Go
+Epic 5: Audit & Kepatuhan SEOJK,11,Implementasi WriteAuditLog() hash-chain SHA-256 & AuditBOMiddleware,8,To Do,Backend Go
+Epic 5: Audit & Kepatuhan SEOJK,12,Implementasi VerifyAuditLogChain() untuk validasi integritas seluruh rantai hash,6,To Do,Backend Go
+TOTAL ESTIMASI BACKEND,,,88,,
+TASK BREAKDOWN FRONTEND (NEXT.JS 14) PER EPIC,,,,,
+Granularitas task halaman Backoffice FDS (/fds/*),,,,,
+,,,,,
+Epic,No,Task Frontend,Estimasi (Jam),Status,PIC
+Epic 1: Monitoring & Dashboard FDS,1,Halaman /fds/dashboard dengan 4 kartu KPI & tautan cepat ke modul investigasi,8,To Do,Frontend Next.js
+Epic 2: Alert & Investigasi Fraud,2,Halaman /fds/alerts dengan filter status, badge severity, & modal review investigasi,14,To Do,Frontend Next.js
+Epic 2: Alert & Investigasi Fraud,3,Halaman /fds/risk-scores menampilkan daftar nasabah berisiko & indikator level,10,To Do,Frontend Next.js
+Epic 3: Konfigurasi Parameter & Aturan,4,Halaman /fds/parameters (ParamConfigTab) untuk CRUD & toggle Parameter Global FDS,12,To Do,Frontend Next.js
+Epic 3: Konfigurasi Parameter & Aturan,5,Halaman /fds/rules (Aturan Keamanan Transaksi) untuk CRUD, pencarian, & filter aturan,14,To Do,Frontend Next.js
+Epic 4: Proteksi Akun & Auto-Block,6,Halaman /fds/blocked-accounts dengan daftar akun terblokir & modal konfirmasi Unblock,12,To Do,Frontend Next.js
+Epic 5: Audit & Kepatuhan SEOJK,7,Halaman /fds/audit-logs dengan tabel riwayat aksi FDS & tombol Verifikasi Hash-Chain,10,To Do,Frontend Next.js
+TOTAL ESTIMASI FRONTEND,,,80,,

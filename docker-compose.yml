@@ -1,0 +1,59 @@
+﻿version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: production
+      APP_PORT: "8080"
+      DATABASE_MOBILEBANK_HOST: "103.125.181.93"
+      DATABASE_MOBILEBANK_PORT: "13306"
+      DATABASE_MOBILEBANK_DBNAME: "mobile_banking_danagung_int"
+      DATABASE_MOBILEBANK_USER: "mobile_banking_danagung_int"
+      DATABASE_MOBILEBANK_PASSWORD: "FpPay83bahe7LdyP"
+      DATABASE_GATEWAY_HOST: "103.125.181.93"
+      DATABASE_GATEWAY_PORT: "13306"
+      DATABASE_GATEWAY_DBNAME: "backend_gateway_danagung_int"
+      DATABASE_GATEWAY_USER: "backend_gateway_danagung_int"
+      DATABASE_GATEWAY_PASSWORD: "dzmMfSJJri6DcBrM"
+      JWT_SECRET: "${JWT_SECRET}"
+    restart: unless-stopped
+    networks:
+      - mbanking
+
+  cms:
+    build:
+      context: ./cms
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://backend:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - mbanking
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+      - cms
+    restart: unless-stopped
+    networks:
+      - mbanking
+
+networks:
+  mbanking:
+    driver: bridge
