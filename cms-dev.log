@@ -1,0 +1,83 @@
+
+> top-mbanking-cms@1.0.0 dev
+> next dev -p 3001
+
+  ▲ Next.js 14.2.5
+  - Local:        http://localhost:3001
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1552ms
+ ○ Compiling / ...
+ ⨯ ./src/app/layout.tsx
+Error: 
+  [31mx[0m Expected ';', '}' or <eof>
+   ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\layout.tsx[0m:1:1]
+ [2m1[0m | mport type { Metadata } from "next";
+   : [31;1m^^|^^[0m[33;1m ^^^^[0m
+   :   [31;1m`-- [31;1mThis is the expression part of an expression statement[0m[0m
+ [2m2[0m | import { Inter } from "next/font/google";
+ [2m3[0m | import "./globals.css";
+ [2m4[0m | import { Toaster } from "sonner";
+   `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/layout.tsx
+ ⨯ ./src/app/layout.tsx
+Error: 
+  [31mx[0m Expected ';', '}' or <eof>
+   ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\layout.tsx[0m:1:1]
+ [2m1[0m | mport type { Metadata } from "next";
+   : [31;1m^^|^^[0m[33;1m ^^^^[0m
+   :   [31;1m`-- [31;1mThis is the expression part of an expression statement[0m[0m
+ [2m2[0m | import { Inter } from "next/font/google";
+ [2m3[0m | import "./globals.css";
+ [2m4[0m | import { Toaster } from "sonner";
+   `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/layout.tsx
+ ⨯ ./src/app/layout.tsx
+Error: 
+  [31mx[0m Expected ';', '}' or <eof>
+   ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\layout.tsx[0m:1:1]
+ [2m1[0m | mport type { Metadata } from "next";
+   : [31;1m^^|^^[0m[33;1m ^^^^[0m
+   :   [31;1m`-- [31;1mThis is the expression part of an expression statement[0m[0m
+ [2m2[0m | import { Inter } from "next/font/google";
+ [2m3[0m | import "./globals.css";
+ [2m4[0m | import { Toaster } from "sonner";
+   `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/layout.tsx
+ GET / 500 in 3294ms
+ GET / 500 in 994ms
+ ⨯ ./src/app/(auth)/layout.tsx
+Error: 
+  [31mx[0m Expected ';', '}' or <eof>
+   ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\(auth)\layout.tsx[0m:1:1]
+ [2m1[0m | xport default function AuthLayout({ children }: { children: React.ReactNode }) {
+   : [31;1m^^|^^[0m[33;1m ^^^^^^^[0m
+   :   [31;1m`-- [31;1mThis is the expression part of an expression statement[0m[0m
+ [2m2[0m |   return <>{children}</>;
+ [2m3[0m | }
+   `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/(auth)/layout.tsx
+ GET /login 500 in 194ms
+ ✓ Compiled /login in 67ms (48 modules)
+[?25h

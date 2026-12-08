@@ -1,0 +1,158 @@
+
+> top-mbanking-cms@1.0.0 dev
+> next dev -p 3001
+
+  ▲ Next.js 14.2.5
+  - Local:        http://localhost:3001
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1731ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1670ms (561 modules)
+ GET / 307 in 1830ms
+ ✓ Compiled in 194ms (285 modules)
+ GET / 307 in 75ms
+ ○ Compiling /cms/dashboard ...
+ ✓ Compiled /cms/dashboard in 1459ms (2000 modules)
+ GET /cms/dashboard 200 in 1677ms
+ ✓ Compiled /login in 373ms (2041 modules)
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 507ms (2037 modules)
+ GET /fds 404 in 663ms
+ ✓ Compiled / in 141ms (1072 modules)
+ GET / 307 in 308ms
+ GET /cms/dashboard 200 in 143ms
+ ✓ Compiled /fds/dashboard in 326ms (2052 modules)
+ ○ Compiling /fds/alerts ...
+ ✓ Compiled /fds/alerts in 552ms (2086 modules)
+ ✓ Compiled /fds/parameters in 293ms (2092 modules)
+ ✓ Compiled /fds/rules in 403ms (2098 modules)
+ ✓ Compiled /fds/blocked-accounts in 418ms (2108 modules)
+ ○ Compiling /fds/audit-logs ...
+ ✓ Compiled /fds/audit-logs in 520ms (2116 modules)
+ ○ Compiling /admin/users ...
+ ✓ Compiled /admin/users in 538ms (2105 modules)
+ ✓ Compiled /admin/audit-logs in 407ms (2111 modules)
+ ✓ Compiled in 503ms (2091 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⨯ src\app\(dashboard)\fds\alerts\page.tsx (42:12) @ TABS
+ ⨯ ReferenceError: TABS is not defined
+    at FDSPage (fds/alerts/page.tsx:76:35)
+digest: "962877271"
+[0m [90m 40 |[39m[0m
+[0m [90m 41 |[39m         [33m<[39m[33mdiv[39m className[33m=[39m[32m"flex gap-1 border-b border-gray-200"[39m[33m>[39m[0m
+[0m[31m[1m>[22m[39m[90m 42 |[39m           {[33mTABS[39m[33m.[39mmap(t [33m=>[39m ([0m
+[0m [90m    |[39m            [31m[1m^[22m[39m[0m
+[0m [90m 43 |[39m             [33m<[39m[33mbutton[39m key[33m=[39m{t[33m.[39mkey} onClick[33m=[39m{() [33m=>[39m setTab(t[33m.[39mkey)}[0m
+[0m [90m 44 |[39m               className[33m=[39m{cn([32m"px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors"[39m[33m,[39m[0m
+[0m [90m 45 |[39m                 tab [33m===[39m t[33m.[39mkey [33m?[39m [32m"border-primary-500 text-primary-600"[39m [33m:[39m [32m"border-transparent text-gray-500 hover:text-gray-700"[39m)}[33m>[39m[0m
+ GET /fds/alerts 500 in 181ms
+ ⨯ ./src/app/(dashboard)/fds/alerts/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+    ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\(dashboard)\fds\alerts\page.tsx[0m:34:1]
+ [2m34[0m |   };
+ [2m35[0m | 
+ [2m36[0m |   return (
+ [2m37[0m |     <div>
+    : [31;1m     ^^^[0m
+ [2m38[0m |       <Topbar title="Fraud Detection System" subtitle="Monitor dan tinjau aktivitas mencurigakan" />
+ [2m39[0m |       <div className="p-6 space-y-6">
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/(dashboard)/fds/alerts/page.tsx
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⨯ ./src/app/(dashboard)/fds/alerts/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+    ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\(dashboard)\fds\alerts\page.tsx[0m:34:1]
+ [2m34[0m |   };
+ [2m35[0m | 
+ [2m36[0m |   return (
+ [2m37[0m |     <div>
+    : [31;1m     ^^^[0m
+ [2m38[0m |       <Topbar title="Fraud Detection System" subtitle="Monitor dan tinjau aktivitas mencurigakan" />
+ [2m39[0m |       <div className="p-6 space-y-6">
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/(dashboard)/fds/alerts/page.tsx
+ ⨯ ./src/app/(dashboard)/fds/alerts/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+    ,-[[36;1;4mD:\Project\TOP MB\cms\src\app\(dashboard)\fds\alerts\page.tsx[0m:34:1]
+ [2m34[0m |   };
+ [2m35[0m | 
+ [2m36[0m |   return (
+ [2m37[0m |     <div>
+    : [31;1m     ^^^[0m
+ [2m38[0m |       <Topbar title="Fraud Detection System" subtitle="Monitor dan tinjau aktivitas mencurigakan" />
+ [2m39[0m |       <div className="p-6 space-y-6">
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/(dashboard)/fds/alerts/page.tsx
+ ○ Compiling /_error ...
+ GET /fds/alerts 500 in 1145ms
+ ✓ Compiled /_not-found in 436ms (2303 modules)
+ GET /fds/alerts 200 in 182ms
+ GET /_next/static/webpack/3d3659259dd79a34.webpack.hot-update.json 404 in 618ms
+ GET /fds/alerts 200 in 67ms
+ ✓ Compiled /login in 222ms (1134 modules)
+ GET /login 200 in 283ms
+ ✓ Compiled /cms/dashboard in 190ms (1133 modules)
+ GET /fds/alerts 200 in 84ms
+ GET /fds/alerts 200 in 44ms
+ ✓ Compiled /fds/parameters in 135ms (1133 modules)
+ ✓ Compiled /fds/rules in 181ms (1138 modules)
+ ✓ Compiled /fds/blocked-accounts in 161ms (1135 modules)
+ GET /fds/blocked-accounts 200 in 197ms
+ ✓ Compiled /fds/audit-logs in 302ms (1118 modules)
+ ✓ Compiled /admin/users in 283ms (1124 modules)
+ ○ Compiling /cms/popups ...
+ ✓ Compiled /cms/popups in 763ms (2320 modules)
+ GET /fds/alerts 200 in 158ms
+ ○ Compiling /cms/banners ...
+ ✓ Compiled /cms/banners in 809ms (2348 modules)
+ ✓ Compiled /cms/dashboard in 157ms (1154 modules)
+ ○ Compiling /cms/devices ...
+ ✓ Compiled /cms/devices in 857ms (2362 modules)
+ ✓ Compiled /fds/dashboard in 376ms (1164 modules)
+ GET /fds/parameters 200 in 172ms
+ GET /fds/rules 200 in 71ms
+ GET /fds/rules 200 in 61ms
+ ✓ Compiled /login in 337ms (1134 modules)
+ GET /fds/alerts 200 in 211ms
+ GET /login 200 in 27ms
+ ✓ Compiled /cms/dashboard in 193ms (1134 modules)
+ GET /fds/alerts 200 in 62ms
+ ✓ Compiled in 441ms (2332 modules)
+ ✓ Compiled in 418ms (2346 modules)
+ ✓ Compiled in 339ms (2348 modules)
+ ✓ Compiled in 133ms (1218 modules)
+ ✓ Compiled in 252ms (2334 modules)
+ ✓ Compiled in 173ms (1220 modules)
+ ✓ Compiled in 344ms (2350 modules)
+ ✓ Compiled in 249ms (2350 modules)
+ ✓ Compiled /fds/risk-scores in 268ms (2344 modules)
+ GET /fds/risk-scores 200 in 371ms
+ ✓ Compiled /fds/audit-logs in 141ms (1141 modules)
+ GET /fds/audit-logs 200 in 228ms
+ ○ Compiling /cms/menus ...
+ ✓ Compiled /cms/menus in 597ms (2343 modules)
+ ✓ Compiled /fds/dashboard in 244ms (1136 modules)
+ ✓ Compiled /fds/rules in 165ms (1144 modules)
+ ✓ Compiled /fds/blocked-accounts in 264ms (1150 modules)
+ ✓ Compiled /fds/parameters in 258ms (1157 modules)
